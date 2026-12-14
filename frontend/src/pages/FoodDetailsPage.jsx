@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import axiosClient from '../api/axiosClient';
 import { useCart } from '../context/CartContext';
 
 export default function FoodDetailsPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [food, setFood] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -112,11 +113,21 @@ export default function FoodDetailsPage() {
                 <button onClick={() => setQty((q) => q + 1)}>+</button>
               </div>
               <button
-                className="btn btn-primary"
+                className="btn btn-outline"
                 disabled={!food.available}
                 onClick={() => addItem(food, qty)}
               >
                 <i className="fa-solid fa-bag-shopping"></i> Add to Cart — ₹{food.price * qty}
+              </button>
+              <button
+                className="btn btn-primary"
+                disabled={!food.available}
+                onClick={async () => {
+                  await addItem(food, qty);
+                  navigate('/checkout');
+                }}
+              >
+                Order Now <i className="fa-solid fa-arrow-right"></i>
               </button>
             </div>
           </div>
